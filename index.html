@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AegisPay — Same-day settlement for B2B trade</title>
+<meta name="description" content="AegisPay turns an approved invoice into same-day cash for MSME suppliers, funded through an in-house NBFC and co-lending banks. Your shield in every transaction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --ink:#0B1220;
+    --navy:#152238;
+    --navy-soft:#1E2F4E;
+    --navy-line: rgba(255,255,255,0.12);
+    --brass:#C89B3C;
+    --brass-bright:#E3B94D;
+    --paper:#EDEFF3;
+    --card:#FFFFFF;
+    --ink-text:#141A26;
+    --muted:#5B6472;
+    --muted-invert:#9AA5B8;
+    --sage:#4F7A5E;
+    --sage-bg:#E7EFE8;
+    --rust:#A24A2B;
+    --rust-bg:#F3E7E0;
+    --hairline-light: rgba(20,26,38,0.12);
+    --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --container: 1160px;
+    --radius: 2px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *,*::before,*::after{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+  }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--ink-text);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  img,svg{ display:block; max-width:100%; }
+  a{ color:inherit; }
+  h1,h2,h3,h4{ font-family:var(--font-display); margin:0; font-weight:600; letter-spacing:-0.01em; }
+  p{ margin:0; }
+  ul{ margin:0; padding:0; list-style:none; }
+  button{ font-family:inherit; cursor:pointer; }
+
+  .wrap{ max-width:var(--container); margin:0 auto; padding:0 28px; }
+  @media (max-width:640px){ .wrap{ padding:0 20px; } }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-weight:500;
+  }
+
+  .skip-link{
+    position:absolute; left:-999px; top:0; background:var(--brass); color:var(--ink);
+    padding:10px 16px; z-index:1000; font-family:var(--font-mono); font-size:13px;
+  }
+  .skip-link:focus{ left:12px; top:12px; }
+
+  :focus-visible{ outline:2px solid var(--brass); outline-offset:3px; }
+
+  /* ============ NAV ============ */
+  header.site-nav{
+    position:sticky; top:0; z-index:100;
+    background:rgba(11,18,32,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--navy-line);
+  }
+  .nav-inner{ display:flex; align-items:center; justify-content:space-between; height:68px; }
+  .brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; }
+  .brand-mark{ width:26px; height:26px; flex:0 0 auto; }
+  .brand-word{ font-family:var(--font-display); font-size:19px; font-weight:600; letter-spacing:-0.01em; }
+  .brand-word b{ color:var(--brass-bright); font-weight:600; }
+
+  nav.primary-links{ display:flex; align-items:center; gap:2px; }
+  nav.primary-links a{
+    text-decoration:none; color:var(--muted-invert); font-size:13.5px; font-weight:500;
+    padding:8px 12px; border-radius:var(--radius); position:relative;
+    transition:color .15s ease;
+  }
+  nav.primary-links a:hover{ color:#fff; }
+  nav.primary-links a.active{ color:#fff; }
+  nav.primary-links a.active::after{
+    content:''; position:absolute; left:12px; right:12px; bottom:2px; height:2px; background:var(--brass);
+  }
+
+  .nav-cta{
+    font-family:var(--font-mono); font-size:12.5px; font-weight:500; letter-spacing:.02em;
+    background:var(--brass); color:var(--ink); text-decoration:none;
+    padding:9px 16px; border-radius:var(--radius); white-space:nowrap;
+    transition:background .15s ease;
+  }
+  .nav-cta:hover{ background:var(--brass-bright); }
+
+  .nav-toggle{
+    display:none; background:none; border:1px solid var(--navy-line); color:#fff;
+    width:38px; height:38px; align-items:center; justify-content:center; border-radius:var(--radius);
+  }
+  .nav-toggle svg{ width:18px; height:18px; }
+
+  @media (max-width:900px){
+    nav.primary-links{
+      position:absolute; top:68px; left:0; right:0; background:var(--ink);
+      flex-direction:column; align-items:stretch; gap:0; border-bottom:1px solid var(--navy-line);
+      max-height:0; overflow:hidden; transition:max-height .25s ease;
+    }
+    nav.primary-links.open{ max-height:520px; }
+    nav.primary-links a{ padding:14px 24px; border-bottom:1px solid var(--navy-line); }
+    nav.primary-links a.active::after{ display:none; }
+    .nav-toggle{ display:inline-flex; }
+    .nav-cta{ display:none; }
+  }
+
+  /* ============ SECTION SCAFFOLDING ============ */
+  section{ padding:96px 0; }
+  section.dark{ background:var(--ink); color:#fff; }
+  section.tight{ padding:72px 0; }
+  @media (max-width:640px){ section{ padding:64px 0; } }
+
+  .section-head{ max-width:640px; margin-bottom:44px; }
+  .section-head .eyebrow{ color:var(--brass); margin-bottom:12px; display:block; }
+  .dark .section-head .eyebrow{ color:var(--brass-bright); }
+  .section-head h2{ font-size:clamp(28px,3.6vw,40px); line-height:1.15; }
+  .section-head p.lede{ margin-top:14px; font-size:17px; color:var(--muted); }
+  .dark .section-head p.lede{ color:var(--muted-invert); }
+
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* divider strip - signature motif, used sparingly */
+  .settlement-rule{
+    height:1px; background:linear-gradient(90deg, transparent, var(--brass) 20%, var(--brass) 80%, transparent);
+    opacity:.55; margin:0 auto; max-width:var(--container);
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(200,155,60,0.14), transparent 60%),
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 42px),
+      var(--ink);
+    color:#fff;
+    padding:76px 0 60px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:56px; align-items:center; }
+  @media (max-width:960px){ .hero-grid{ grid-template-columns:1fr; gap:40px; } }
+
+  .hero .eyebrow{ color:var(--brass-bright); }
+  .hero h1{
+    font-size:clamp(34px,5vw,58px); line-height:1.06; margin-top:16px; letter-spacing:-0.015em;
+  }
+  .hero h1 em{ font-style:italic; color:var(--brass-bright); font-weight:500; }
+  .hero .sub{ margin-top:20px; font-size:18px; color:var(--muted-invert); max-width:52ch; }
+  .hero .cta-row{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    font-weight:600; font-size:14.5px; padding:13px 22px; border-radius:var(--radius);
+    border:1px solid transparent; transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn-primary{ background:var(--brass); color:var(--ink); }
+  .btn-primary:hover{ background:var(--brass-bright); transform:translateY(-1px); }
+  .btn-ghost{ border-color:rgba(255,255,255,0.28); color:#fff; }
+  .btn-ghost:hover{ border-color:#fff; }
+  .btn-ghost-dark{ border-color:rgba(20,26,38,0.25); color:var(--ink-text); }
+  .btn-ghost-dark:hover{ border-color:var(--ink-text); }
+
+  .hero-stats{ display:flex; gap:28px; margin-top:44px; flex-wrap:wrap; }
+  .hero-stats .stat b{
+    display:block; font-family:var(--font-mono); font-size:22px; color:#fff; font-weight:600;
+  }
+  .hero-stats .stat span{ font-size:12px; color:var(--muted-invert); }
+
+  /* signature settlement strip visual */
+  .strip-card{
+    background:var(--navy); border:1px solid var(--navy-line); border-radius:var(--radius); padding:28px;
+  }
+  .strip-card .strip-label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; color:var(--muted-invert); text-transform:uppercase; }
+  .strip-track{ position:relative; height:14px; background:rgba(255,255,255,0.08); border-radius:8px; margin:10px 0 6px; overflow:hidden; }
+  .strip-fill-old{
+    position:absolute; inset:0; width:0%; background:rgba(255,255,255,0.22);
+    transition:width 1.1s cubic-bezier(.2,.7,.2,1);
+  }
+  .strip-track.animate .strip-fill-old{ width:100%; }
+  .strip-days{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--muted-invert); margin-bottom:22px; }
+
+  .strip-track-2{ position:relative; height:14px; background:rgba(255,255,255,0.08); border-radius:8px; margin:10px 0 6px; overflow:hidden; }
+  .strip-fill-new{
+    position:absolute; inset:0; width:0%; background:var(--brass);
+    transition:width 1s cubic-bezier(.2,.7,.2,1) .5s;
+  }
+  .strip-track-2.animate .strip-fill-new{ width:6%; }
+  .strip-seal{
+    display:inline-flex; align-items:center; gap:8px; margin-top:6px;
+    font-family:var(--font-mono); font-size:12px; color:var(--brass-bright);
+    opacity:0; transform:scale(.85); transition:opacity .4s ease 1.3s, transform .4s ease 1.3s;
+  }
+  .strip-seal.animate{ opacity:1; transform:scale(1); }
+  .strip-seal svg{ width:16px; height:16px; }
+  .strip-caption{ margin-top:18px; font-size:13px; color:var(--muted-invert); border-top:1px solid var(--navy-line); padding-top:16px; }
+
+  /* ============ STAT / METRIC GRIDS ============ */
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hairline-light); border:1px solid var(--hairline-light); }
+  .dark .stat-grid{ background:var(--navy-line); border-color:var(--navy-line); }
+  .stat-grid .cell{ background:var(--card); padding:26px 22px; }
+  .dark .stat-grid .cell{ background:var(--navy); }
+  .stat-grid .cell b{
+    display:block; font-family:var(--font-mono); font-size:clamp(18px,2vw,24px); font-weight:600; white-space:nowrap;
+  }
+  .stat-grid .cell span{ font-size:13px; color:var(--muted); display:block; margin-top:6px; }
+  .dark .stat-grid .cell span{ color:var(--muted-invert); }
+  @media (max-width:800px){ .stat-grid{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ============ PROBLEM ============ */
+  .problem-layout{ display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start; }
+  @media (max-width:860px){ .problem-layout{ grid-template-columns:1fr; } }
+  .problem-copy p{ font-size:16.5px; color:var(--ink-text); margin-bottom:16px; }
+  .problem-copy p:last-child{ margin-bottom:0; }
+  .problem-copy strong{ color:var(--ink); font-weight:600; }
+
+  /* ============ STEPS (how it works) ============ */
+  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; counter-reset:step; }
+  @media (max-width:900px){ .steps{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .steps{ grid-template-columns:1fr; } }
+  .step{ position:relative; padding-top:8px; }
+  .step .num{
+    font-family:var(--font-mono); font-size:13px; color:var(--brass);
+    border:1px solid var(--brass); width:30px; height:30px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-weight:600;
+  }
+  .step h3{ font-size:17px; margin-bottom:8px; font-weight:600; }
+  .step p{ font-size:14.5px; color:var(--muted); }
+  .step-connector{ display:none; }
+  @media (min-width:901px){
+    .step:not(:last-child)::after{
+      content:''; position:absolute; top:23px; left:calc(100% - 8px); width:calc(24px + 16px); height:1px;
+      background:repeating-linear-gradient(90deg, var(--hairline-light) 0 6px, transparent 6px 10px);
+    }
+  }
+
+  /* value prop cards */
+  .card-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:48px; }
+  @media (max-width:900px){ .card-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .card-grid{ grid-template-columns:1fr; } }
+  .info-card{
+    background:var(--card); border:1px solid var(--hairline-light); border-radius:var(--radius); padding:22px;
+  }
+  .info-card h4{ font-size:15.5px; margin-bottom:8px; font-weight:600; }
+  .info-card p{ font-size:13.5px; color:var(--muted); }
+  .info-card .icon{ width:30px; height:30px; margin-bottom:14px; color:var(--brass); }
+
+  /* ============ TABS (business model) ============ */
+  .tabs-bar{ display:flex; gap:6px; border-bottom:1px solid var(--hairline-light); margin-bottom:28px; flex-wrap:wrap; }
+  .tab-btn{
+    background:none; border:none; padding:12px 4px; margin-right:22px; font-size:14.5px; font-weight:600;
+    color:var(--muted); border-bottom:2px solid transparent; position:relative; top:1px;
+  }
+  .tab-btn.active{ color:var(--ink); border-bottom-color:var(--brass); }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  table.ledger{ width:100%; border-collapse:collapse; }
+  table.ledger th{
+    text-align:left; font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted); font-weight:500; padding:10px 14px; border-bottom:1px solid var(--ink-text);
+  }
+  table.ledger td{ padding:14px; border-bottom:1px solid var(--hairline-light); font-size:14.5px; vertical-align:top; }
+  table.ledger td:first-child, table.ledger th:first-child{ padding-left:0; }
+  table.ledger tr:last-child td{ border-bottom:none; }
+  table.ledger td.num, table.ledger th.num{ font-family:var(--font-mono); text-align:right; white-space:nowrap; }
+  table.ledger td:last-child, table.ledger th:last-child{ text-align:right; padding-right:0; }
+
+  /* ============ MARKET / FUNNEL ============ */
+  .funnel{ display:flex; flex-direction:column; gap:14px; max-width:640px; }
+  .funnel-row{ display:grid; grid-template-columns:70px 1fr; gap:16px; align-items:center; }
+  .funnel-tag{ font-family:var(--font-mono); font-size:12px; color:var(--muted-invert); }
+  .funnel-bar-wrap{ background:rgba(255,255,255,0.06); border-radius:4px; overflow:hidden; }
+  .funnel-bar{ height:46px; display:flex; align-items:center; padding:0 16px; color:var(--ink); font-weight:600; font-size:14px; border-radius:4px; transition:width 1s ease; }
+  .funnel-bar small{ font-weight:400; font-family:var(--font-mono); font-size:12px; margin-left:8px; opacity:.75; }
+  .funnel-note{ font-size:12.5px; color:var(--muted-invert); margin-top:4px; }
+
+  .india-band{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hairline-light); border:1px solid var(--hairline-light); margin-top:40px;}
+  @media (max-width:800px){ .india-band{ grid-template-columns:repeat(2,1fr);} }
+
+  /* ============ MOAT / PULL QUOTES ============ */
+  .pull-quote{
+    border-left:2px solid var(--brass); padding:4px 0 4px 24px; margin:0;
+  }
+  .pull-quote p{ font-family:var(--font-display); font-style:italic; font-size:clamp(19px,2.2vw,24px); line-height:1.45; color:#fff; }
+  .pull-quote cite{ display:block; margin-top:16px; font-style:normal; font-family:var(--font-mono); font-size:12.5px; color:var(--brass-bright); }
+
+  .compete-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:32px; margin-top:56px; }
+  @media (max-width:860px){ .compete-grid{ grid-template-columns:1fr; } }
+  .compete-col h3{ font-size:15px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.06em; color:var(--brass-bright); margin-bottom:18px; font-weight:600; }
+  .compete-item{ padding:16px 0; border-bottom:1px solid var(--navy-line); }
+  .compete-item:last-child{ border-bottom:none; }
+  .compete-item .name-row{ display:flex; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .compete-item .name{ font-weight:600; font-size:14.5px; }
+  .compete-item .geo{ font-family:var(--font-mono); font-size:11.5px; color:var(--muted-invert); white-space:nowrap; }
+  .compete-item p{ font-size:13.5px; color:var(--muted-invert); }
+
+  .mini-quotes{ display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:56px; }
+  @media (max-width:860px){ .mini-quotes{ grid-template-columns:1fr; } }
+
+  /* ============ GTM ============ */
+  .gtm-layout{ display:grid; grid-template-columns:1fr 1fr; gap:56px; }
+  @media (max-width:900px){ .gtm-layout{ grid-template-columns:1fr; } }
+  .channel-list li{ display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--hairline-light); }
+  .channel-list li:last-child{ border-bottom:none; }
+  .channel-list .dot{ width:8px; height:8px; border-radius:50%; background:var(--brass); margin-top:7px; flex:0 0 auto; }
+  .channel-list h4{ font-size:15px; font-weight:600; margin-bottom:4px; }
+  .channel-list p{ font-size:13.5px; color:var(--muted); }
+
+  .network-viz{ background:var(--card); border:1px solid var(--hairline-light); padding:28px; border-radius:var(--radius); }
+
+  /* ============ FINANCIALS ============ */
+  .fin-layout{ display:grid; grid-template-columns:1.3fr 1fr; gap:48px; }
+  @media (max-width:960px){ .fin-layout{ grid-template-columns:1fr; } }
+
+  .chart-card{ background:var(--navy); border:1px solid var(--navy-line); border-radius:var(--radius); padding:28px 28px 18px; }
+  .chart-title{ font-family:var(--font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted-invert); margin-bottom:24px; }
+  .bars{ display:flex; align-items:flex-end; gap:18px; height:220px; }
+  .bar-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .bar-value{ font-family:var(--font-mono); font-size:12px; color:#fff; margin-bottom:8px; opacity:0; transition:opacity .4s ease .5s; }
+  .bar-col.in-view .bar-value{ opacity:1; }
+  .bar{ width:100%; max-width:46px; background:var(--brass); border-radius:3px 3px 0 0; height:0%; transition:height 1s cubic-bezier(.2,.7,.2,1); }
+  .bar-col.in-view .bar{ }
+  .bar[data-status="build"]{ background:#5C6478; }
+  .bar[data-status="breakeven"]{ background:var(--brass); }
+  .bar[data-status="profitable"]{ background:var(--sage); }
+  .bar-year{ font-family:var(--font-mono); font-size:11.5px; color:var(--muted-invert); margin-top:10px; }
+  .chart-legend{ display:flex; gap:18px; margin-top:22px; padding-top:18px; border-top:1px solid var(--navy-line); flex-wrap:wrap; }
+  .chart-legend span{ display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted-invert); font-family:var(--font-mono); }
+  .chart-legend i{ width:9px; height:9px; border-radius:2px; display:inline-block; }
+
+  .use-of-funds li{ display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--hairline-light); font-size:14px; }
+  .use-of-funds li:last-child{ border-bottom:none; }
+  .use-of-funds .amt{ font-family:var(--font-mono); font-weight:600; white-space:nowrap; }
+  .use-of-funds .lbl b{ display:block; font-size:14px; }
+  .use-of-funds .lbl span{ font-size:12.5px; color:var(--muted); }
+
+  .assumptions{ margin-top:28px; }
+  .assumptions li{ font-size:13.5px; color:var(--muted); padding-left:16px; position:relative; margin-bottom:10px; }
+  .assumptions li::before{ content:'—'; position:absolute; left:0; color:var(--brass); }
+
+  /* ============ TEAM ============ */
+  .team-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media (max-width:800px){ .team-grid{ grid-template-columns:1fr; } }
+  .team-card{ background:var(--card); border:1px solid var(--hairline-light); padding:28px; border-radius:var(--radius); }
+  .avatar{
+    width:52px; height:52px; border-radius:50%; background:var(--ink); color:var(--brass-bright);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:19px; margin-bottom:18px;
+  }
+  .team-card h3{ font-size:18px; font-weight:600; }
+  .team-card .role{ font-family:var(--font-mono); font-size:12px; color:var(--brass); text-transform:uppercase; letter-spacing:.04em; margin:6px 0 14px; }
+  .team-card p.focus{ font-size:14px; color:var(--muted); }
+
+  .org-list{ margin-top:52px; display:grid; grid-template-columns:repeat(3,1fr); gap:12px 40px; }
+  @media (max-width:760px){ .org-list{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:480px){ .org-list{ grid-template-columns:1fr; } }
+  .org-list li{ font-size:14px; padding:10px 0; border-bottom:1px solid var(--hairline-light); }
+  .org-list li b{ display:block; font-size:13.5px; }
+  .org-list li span{ color:var(--muted); font-size:12.5px; }
+
+  /* ============ RISKS / ACCORDION ============ */
+  .accordion-item{ border-bottom:1px solid var(--hairline-light); }
+  .accordion-item:first-child{ border-top:1px solid var(--hairline-light); }
+  .accordion-trigger{
+    width:100%; background:none; border:none; text-align:left; display:flex; justify-content:space-between;
+    align-items:center; padding:20px 0; gap:20px; font-family:var(--font-body);
+  }
+  .accordion-trigger .risk-name{ font-size:16px; font-weight:600; display:block; }
+  .accordion-trigger .risk-desc{ font-size:13.5px; color:var(--muted); margin-top:5px; font-weight:400; display:block; }
+  .accordion-trigger .plus{ flex:0 0 auto; width:24px; height:24px; position:relative; }
+  .accordion-trigger .plus::before, .accordion-trigger .plus::after{
+    content:''; position:absolute; background:var(--ink-text); top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .accordion-trigger .plus::before{ width:14px; height:2px; }
+  .accordion-trigger .plus::after{ width:2px; height:14px; transition:transform .25s ease; }
+  .accordion-item.open .plus::after{ transform:translate(-50%,-50%) rotate(90deg) scaleY(0); }
+  .accordion-panel{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .accordion-item.open .accordion-panel{ max-height:200px; }
+  .accordion-body{ padding:0 0 22px; display:flex; gap:12px; }
+  .accordion-body .tag{
+    flex:0 0 auto; font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.04em;
+    background:var(--sage-bg); color:var(--sage); padding:4px 8px; border-radius:2px; height:fit-content; white-space:nowrap;
+  }
+  .accordion-body p{ font-size:14px; color:var(--ink-text); }
+
+  /* ============ VISION / ROADMAP ============ */
+  .mission-grid{ display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-bottom:56px; }
+  @media (max-width:760px){ .mission-grid{ grid-template-columns:1fr; } }
+  .mv-card{ padding:28px; border:1px solid var(--hairline-light); border-radius:var(--radius); background:var(--card); }
+  .mv-card .eyebrow{ color:var(--brass); }
+  .mv-card p{ font-family:var(--font-display); font-size:19px; line-height:1.5; margin-top:12px; font-style:italic; }
+
+  .roadmap{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media (max-width:800px){ .roadmap{ grid-template-columns:1fr; } }
+  .rm-item{ border-top:2px solid var(--brass); padding-top:16px; }
+  .rm-item .num{ font-family:var(--font-mono); font-size:12px; color:var(--brass); }
+  .rm-item h4{ font-size:16px; margin:8px 0; font-weight:600; }
+  .rm-item p{ font-size:13.5px; color:var(--muted); }
+
+  /* ============ CONTACT ============ */
+  .contact-layout{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; }
+  @media (max-width:900px){ .contact-layout{ grid-template-columns:1fr; } }
+  .ask-box{ background:var(--navy); border:1px solid var(--navy-line); padding:28px; border-radius:var(--radius); }
+  .ask-box .amount{ font-family:var(--font-mono); font-size:34px; color:var(--brass-bright); font-weight:600; }
+  .ask-box p{ font-size:14px; color:var(--muted-invert); margin-top:10px; }
+
+  form.contact-form{ display:grid; gap:16px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:560px){ .form-row{ grid-template-columns:1fr; } }
+  .field label{ display:block; font-size:12.5px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--muted-invert); margin-bottom:8px; }
+  .field input, .field select, .field textarea{
+    width:100%; background:var(--navy-soft); border:1px solid var(--navy-line); color:#fff;
+    padding:12px 14px; border-radius:var(--radius); font-family:var(--font-body); font-size:14.5px;
+  }
+  .field textarea{ min-height:110px; resize:vertical; }
+  .field input::placeholder, .field textarea::placeholder{ color:#66708A; }
+  .form-status{ font-size:13px; color:var(--brass-bright); font-family:var(--font-mono); min-height:18px; }
+
+  /* ============ FOOTER ============ */
+  footer{ background:var(--ink); color:var(--muted-invert); padding:56px 0 28px; }
+  .footer-top{ display:flex; justify-content:space-between; gap:40px; flex-wrap:wrap; padding-bottom:40px; border-bottom:1px solid var(--navy-line); }
+  .footer-brand .brand-word{ color:#fff; }
+  .footer-brand p{ margin-top:10px; font-size:13.5px; max-width:34ch; }
+  .footer-links{ display:flex; gap:56px; flex-wrap:wrap; }
+  .footer-col h5{ font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#fff; margin-bottom:14px; }
+  .footer-col a{ display:block; text-decoration:none; font-size:13.5px; color:var(--muted-invert); margin-bottom:10px; }
+  .footer-col a:hover{ color:#fff; }
+  .footer-bottom{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-top:22px; font-size:12px; }
+  .footer-bottom .confidential{ max-width:60ch; color:#66708A; }
+
+  ::selection{ background:var(--brass); color:var(--ink); }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a href="#hero" class="brand" aria-label="AegisPay home">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 2L28 6.5V15C28 22.5 22.7 27.8 16 30C9.3 27.8 4 22.5 4 15V6.5L16 2Z" stroke="#C89B3C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M11 16L14.5 19.5L21.5 12" stroke="#C89B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-word">Aegis<b>Pay</b></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="primary-links" id="primaryNav">
+      <a href="#problem" data-nav>Problem</a>
+      <a href="#product" data-nav>Product</a>
+      <a href="#model" data-nav>Model</a>
+      <a href="#moat" data-nav>Moat</a>
+      <a href="#financials" data-nav>Financials</a>
+      <a href="#team" data-nav>Team</a>
+      <a href="#contact" class="nav-cta" data-nav>Talk to us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal in-view">
+        <span class="eyebrow">B2B Fintech — Trade Finance &amp; Payments Infrastructure</span>
+        <h1>Same-day settlement. <em>Your shield</em> in every transaction.</h1>
+        <p class="sub">AegisPay turns an approved invoice into same-day cash for MSME suppliers — no collateral, no 45&ndash;90 day wait — funded through our own NBFC and a network of co-lending banks.</p>
+        <div class="cta-row">
+          <a href="#product" class="btn btn-primary">See how it works</a>
+          <a href="#contact" class="btn btn-ghost">Talk to our team</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b data-count="1.38" data-suffix=" L cr">0</b><span>invoices discounted on TReDS, FY24</span></div>
+          <div class="stat"><b data-count="70" data-suffix="K+">0</b><span>MSMEs registered on the network</span></div>
+          <div class="stat"><b data-count="28.2" data-suffix=" L cr">0</b><span>MSME credit gap still unmet</span></div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="strip-card">
+          <span class="strip-label">Before AegisPay</span>
+          <div class="strip-track" id="stripOld"><div class="strip-fill-old"></div></div>
+          <div class="strip-days"><span>Invoice approved</span><span>45–90 days</span></div>
+
+          <span class="strip-label">With AegisPay</span>
+          <div class="strip-track-2" id="stripNew"><div class="strip-fill-new"></div></div>
+          <div class="strip-seal" id="stripSeal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+            Settled — Day 0
+          </div>
+          <p class="strip-caption">The buyer keeps its original payment terms. AegisPay bridges the gap with on-book NBFC capital plus co-lending lines.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROBLEM ============ -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">The Problem</span>
+        <h2>The gap between shipped and paid</h2>
+      </div>
+      <div class="problem-layout">
+        <div class="problem-copy reveal">
+          <p>Large corporate buyers routinely pay their MSME suppliers on <strong>45&ndash;90 day terms</strong>, while the suppliers themselves face wages, raw-material purchases, and short-term obligations on a weekly or monthly cycle.</p>
+          <p>Traditional bank credit is slow, collateral-heavy, and priced on the MSME's own — often thin — credit file, rather than the buyer's much stronger one. The result is a structural cash-flow gap that traditional lending was never designed to close quickly, and it's the single biggest constraint on how fast a supplier business can grow.</p>
+          <p>India's RBI-regulated TReDS network — RXIL, M1xchange and Invoicemart, alongside newer entrant C2FO — is closing part of that gap, but headroom remains vast.</p>
+        </div>
+        <div class="reveal">
+          <div class="stat-grid">
+            <div class="cell"><b>45&ndash;90</b><span>days, typical corporate payment terms</span></div>
+            <div class="cell"><b>₹1.38L cr</b><span>MSME invoices discounted via TReDS, FY24 — up from ₹76,645cr</span></div>
+            <div class="cell"><b>70,000+</b><span>MSMEs now registered across the TReDS network</span></div>
+            <div class="cell"><b>₹28.2L cr</b><span>estimated MSME credit gap still unaddressed</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="settlement-rule"></div></div>
+
+  <!-- ============ PRODUCT ============ -->
+  <section id="product">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Product &amp; Solution</span>
+        <h2>How AegisPay works</h2>
+        <p class="lede">An anchor buyer's approval is all it takes. AegisPay prices, funds, and settles the invoice the same day — the buyer's terms never change.</p>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <span class="num">1</span>
+          <h3>Buyer approves the invoice</h3>
+          <p>Directly on AegisPay, or via a connected TReDS platform the supplier already uses.</p>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <h3>Credit engine prices it in real time</h3>
+          <p>Priced against the buyer's credit profile — not the supplier's thinner file.</p>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <h3>Supplier is paid the same day</h3>
+          <p>Funded from AegisPay's own NBFC balance sheet plus co-lending bank lines.</p>
+        </div>
+        <div class="step">
+          <span class="num">4</span>
+          <h3>Buyer settles on original terms</h3>
+          <p>The discount or interest spread is the economic bridge between same-day payout and the buyer's actual payment date.</p>
+        </div>
+      </div>
+
+      <div class="card-grid reveal">
+        <div class="info-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <h4>Same-day settlement</h4>
+          <p>Down from a 45&ndash;90 day cycle to same-day cash.</p>
+        </div>
+        <div class="info-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a4 4 0 018 0v2"/></svg>
+          <h4>Collateral-free capital</h4>
+          <p>Working capital embedded at the invoice, priced on buyer credit.</p>
+        </div>
+        <div class="info-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <h4>One-click onboarding</h4>
+          <p>Via GST and ERP data — no paperwork required.</p>
+        </div>
+        <div class="info-card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H8l-4 4V4z"/></svg>
+          <h4>Transparent pricing</h4>
+          <p>Usage-based and volume-based — no opaque bank fee structures.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TECH ============ -->
+  <section class="dark tight">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Technology Architecture</span>
+        <h2>Built for how MSMEs actually work</h2>
+      </div>
+      <div class="card-grid reveal" style="margin-top:0;">
+        <div class="info-card" style="background:var(--navy); border-color:var(--navy-line); color:#fff;">
+          <h4>Credit-scoring engine</h4>
+          <p style="color:var(--muted-invert)">Trained on bureau data (CIBIL, Perfios) and live ERP feeds (Tally, Zoho, SAP) — every transaction sharpens the model.</p>
+        </div>
+        <div class="info-card" style="background:var(--navy); border-color:var(--navy-line); color:#fff;">
+          <h4>TReDS-integrated API layer</h4>
+          <p style="color:var(--muted-invert)">Connects to RXIL, M1xchange and Invoicemart so suppliers route through AegisPay without switching workflows.</p>
+        </div>
+        <div class="info-card" style="background:var(--navy); border-color:var(--navy-line); color:#fff;">
+          <h4>Compliance, built in</h4>
+          <p style="color:var(--muted-invert)">KYC/AML monitoring and RBI digital-lending adherence — designed into the product, not bolted on.</p>
+        </div>
+        <div class="info-card" style="background:var(--navy); border-color:var(--navy-line); color:#fff;">
+          <h4>WhatsApp-based support</h4>
+          <p style="color:var(--muted-invert)">Alongside a self-serve dashboard — most MSME users are far more at home in a chat thread than a SaaS UI.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUSINESS MODEL ============ -->
+  <section id="model">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Business Model</span>
+        <h2>How AegisPay makes money</h2>
+      </div>
+
+      <div class="reveal">
+        <div class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="revenue" role="tab" aria-selected="true">Revenue streams</button>
+          <button class="tab-btn" data-tab="unit" role="tab" aria-selected="false">Unit economics</button>
+          <button class="tab-btn" data-tab="cost" role="tab" aria-selected="false">Cost structure</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="revenue">
+          <table class="ledger">
+            <thead><tr><th>Stream</th><th>Description</th><th class="num">Typical range</th></tr></thead>
+            <tbody>
+              <tr><td>Early-payment / discounting fee</td><td>Charged on invoice value at the point of same-day settlement</td><td class="num">~1&ndash;2% of invoice value</td></tr>
+              <tr><td>Interest income</td><td>Spread earned on embedded working-capital credit</td><td class="num">Market-linked, buyer-risk priced</td></tr>
+              <tr><td>Platform subscription</td><td>Premium analytics and reporting for MSMEs and anchor corporates</td><td class="num">Flat monthly / annual</td></tr>
+              <tr><td>Vendor-payment automation fee</td><td>Charged to anchor corporates for automated disbursement and reconciliation</td><td class="num">Per-transaction or flat</td></tr>
+              <tr><td>Volume-based pricing tiers</td><td>Reduced take rate at higher anchor-corporate transaction volumes</td><td class="num">Tiered, negotiated</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-panel" data-panel="unit">
+          <table class="ledger">
+            <thead><tr><th>Metric</th><th class="num">Assumption</th></tr></thead>
+            <tbody>
+              <tr><td>Average invoice size</td><td class="num">₹4&ndash;8 lakh</td></tr>
+              <tr><td>Blended take rate (all streams)</td><td class="num">~2.2&ndash;2.8% of GMV</td></tr>
+              <tr><td>Gross margin per transaction*</td><td class="num">~55&ndash;65%</td></tr>
+              <tr><td>Supplier CAC (anchor-led channel)</td><td class="num">Materially below direct-to-MSME</td></tr>
+              <tr><td>Payback period</td><td class="num">Target &lt;12 months per anchor relationship</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:14px;">*Post cost of capital and credit-loss provisioning.</p>
+        </div>
+
+        <div class="tab-panel" data-panel="cost">
+          <table class="ledger">
+            <thead><tr><th>Line item</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Cost of borrowed capital</td><td>Spread paid on AegisPay's NBFC lending base and co-lending lines</td></tr>
+              <tr><td>Credit losses &amp; provisioning</td><td>The single largest variable cost, tied directly to buyer credit quality</td></tr>
+              <tr><td>Technology build &amp; maintenance</td><td>Credit engine, API infrastructure, compliance tooling</td></tr>
+              <tr><td>Underwriting, engineering &amp; ops headcount</td><td>Core team investment across functions</td></tr>
+              <tr><td>Compliance &amp; regulatory costs</td><td>Licensing, audit, legal</td></tr>
+              <tr><td>Customer acquisition spend</td><td>Concentrated on anchor-corporate sales rather than broad MSME marketing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARKET ============ -->
+  <section class="dark">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Market Opportunity</span>
+        <h2>A market too fragmented to stay this way</h2>
+        <p class="lede">Embedded finance in B2B is estimated at US$83.3B in 2023, growing to US$588.5B by 2030 (32.8% CAGR) &mdash; B2B is the largest single category, and still young enough that no single player owns it.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="funnel">
+          <div class="funnel-row">
+            <span class="funnel-tag">TAM</span>
+            <div>
+              <div class="funnel-bar-wrap"><div class="funnel-bar" data-width="92%" style="background:var(--brass); width:0%;">Global embedded B2B working-capital + payments <small>US$50&ndash;90B by 2030</small></div></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <span class="funnel-tag">SAM</span>
+            <div>
+              <div class="funnel-bar-wrap"><div class="funnel-bar" data-width="55%" style="background:var(--brass-bright); width:0%;">India's TReDS revenue pool + near-term credit gap <small>₹3,000&ndash;4,000cr / yr</small></div></div>
+            </div>
+          </div>
+          <div class="funnel-row">
+            <span class="funnel-tag">SOM</span>
+            <div>
+              <div class="funnel-bar-wrap"><div class="funnel-bar" data-width="28%" style="background:#F0D588; color:#141A26; width:0%;">Year-3 capture, 4&ndash;5 industrial clusters <small>₹1,800cr annualised</small></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="funnel-note">Illustrative sizing — TAM is a blended global estimate in USD; SAM/SOM are India-specific, in INR crore. Not to scale across currencies.</p>
+      </div>
+
+      <div class="india-band reveal">
+        <div class="cell" style="background:var(--navy); padding:24px;"><b style="font-family:var(--font-mono); font-size:22px; display:block;">$1.27T → $2.27T</b><span style="font-size:12.5px; color:var(--muted-invert);">global B2B payments revenue, 2025&ndash;2034 (IMARC base case)</span></div>
+        <div class="cell" style="background:var(--navy); padding:24px;"><b style="font-family:var(--font-mono); font-size:22px; display:block;">$4.6B → $57.6B</b><span style="font-size:12.5px; color:var(--muted-invert);">digital B2B payments software, 2024&ndash;2030</span></div>
+        <div class="cell" style="background:var(--navy); padding:24px;"><b style="font-family:var(--font-mono); font-size:22px; display:block;">3&ndash;6 months</b><span style="font-size:12.5px; color:var(--muted-invert);">typical RBI NBFC-ICC licensing timeline</span></div>
+        <div class="cell" style="background:var(--navy); padding:24px;"><b style="font-family:var(--font-mono); font-size:22px; display:block;">₹10cr</b><span style="font-size:12.5px; color:var(--muted-invert);">minimum Net Owned Fund required for NBFC-ICC</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MOAT / COMPETITIVE ============ -->
+  <section id="moat" class="dark">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why This Doesn't Get Cloned</span>
+        <h2>The moat sits underneath the UX</h2>
+      </div>
+
+      <div class="reveal">
+        <blockquote class="pull-quote">
+          <p>"Our moat isn't the settlement UX &mdash; it's what sits underneath it: an NBFC licence, live co-lending relationships with banks, and a credit-scoring engine trained on real invoice repayment data. A clone can copy the interface in a weekend; it can't copy a licence, a bank's trust, or two years of underwriting data. Every transaction we process makes our risk pricing sharper &mdash; a copycat starts back at zero."</p>
+          <cite>&mdash; Sanchita Bansal, Founder &amp; CEO</cite>
+        </blockquote>
+      </div>
+
+      <div class="compete-grid reveal">
+        <div class="compete-col">
+          <h3>Direct — working capital &amp; discounting</h3>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">RXIL / M1xchange / Invoicemart</span><span class="geo">India</span></div>
+            <p>AegisPay integrates with these TReDS networks rather than only competing, layering its own underwriting on top.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">KredX</span><span class="geo">India · ~$33M raised</span></div>
+            <p>AegisPay's NBFC-first, credit-engine-led model prices risk from proprietary repayment data, not bureau scores alone.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">Drip Capital</span><span class="geo">India/US · ~$500M+ raised</span></div>
+            <p>Drip is export/cross-border focused; AegisPay's Horizon 1 is domestic, with cross-border as a Horizon 2 extension.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">C2FO</span><span class="geo">Global · ~$568M raised</span></div>
+            <p>C2FO uses the buyer's own cash; AegisPay funds settlement itself via NBFC + co-lending, independent of buyer cash position.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">Taulia (SAP) · PrimeRevenue</span><span class="geo">Global</span></div>
+            <p>Taulia's edge is SAP's installed base; PrimeRevenue is a bank-led network. AegisPay is India MSME-first and purpose-built, not ERP-bolted or bank-network dependent.</p>
+          </div>
+        </div>
+        <div class="compete-col">
+          <h3>Adjacent — horizontal B2B / digital payments</h3>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">Razorpay</span><span class="geo">India</span></div>
+            <p>Horizontal and broad; AegisPay owns the anchor-corporate/MSME-supplier relationship at the point of the invoice — channels Razorpay doesn't specialise in.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">Paytm for Business</span><span class="geo">India</span></div>
+            <p>Consumer-DNA origin retrofitted for business; AegisPay is purpose-built for B2B from day one.</p>
+          </div>
+          <div class="compete-item">
+            <div class="name-row"><span class="name">Google Pay for Business</span><span class="geo">Global</span></div>
+            <p>No embedded lending or invoice-settlement capability today — not a direct competitor, but part of the long-run landscape AegisPay will meet.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-quotes reveal">
+        <blockquote class="pull-quote" style="border-left-color:var(--muted-invert);">
+          <p style="font-size:17px;">"We don't try to out-shout the big horizontal players on ad spend. We out-narrow them &mdash; distribution depth in one vertical, not volume of impressions."</p>
+          <cite>&mdash; Ayush Negi, CMO</cite>
+        </blockquote>
+        <blockquote class="pull-quote" style="border-left-color:var(--muted-invert);">
+          <p style="font-size:17px;">"Copy the product all you want — you still can't copy the NBFC licence and bank capital lines. Without that, you're a UI with no balance sheet."</p>
+          <cite>&mdash; Founding team, on the curveball question</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GTM ============ -->
+  <section id="gtm">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Go-to-Market</span>
+        <h2>Go where the invoice already is</h2>
+      </div>
+      <div class="gtm-layout">
+        <div class="reveal">
+          <p style="font-size:16px; color:var(--ink-text); margin-bottom:24px;">The beachhead is MSME suppliers and manufacturers selling into large corporate and distributor buyers &mdash; manufacturing, pharma, auto-components and FMCG supply chains, starting in India's established industrial clusters: the NCR belt, Mumbai-Pune, Bengaluru and Chennai.</p>
+          <ul class="channel-list">
+            <li><span class="dot"></span><div><h4>Direct enterprise sales</h4><p>To anchor corporate buyers &mdash; the highest-leverage channel, since one signed buyer opens the door to its entire supplier base.</p></div></li>
+            <li><span class="dot"></span><div><h4>ERP &amp; accounting marketplaces</h4><p>Tally, Zoho, SAP listings &mdash; meeting suppliers where their invoicing already happens.</p></div></li>
+            <li><span class="dot"></span><div><h4>CA-firm &amp; trade-association tie-ups</h4><p>Trusted local intermediaries MSMEs already rely on for financial decisions.</p></div></li>
+            <li><span class="dot"></span><div><h4>TReDS integrations &amp; co-marketing</h4><p>Reaching MSMEs already primed to understand invoice discounting.</p></div></li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <div class="network-viz">
+            <span class="eyebrow" style="color:var(--muted);">The anchor-led network effect</span>
+            <svg viewBox="0 0 320 240" style="margin-top:20px;" aria-hidden="true">
+              <circle cx="60" cy="120" r="26" fill="#152238"/>
+              <text x="60" y="125" text-anchor="middle" fill="#E3B94D" font-family="IBM Plex Mono" font-size="10">Anchor</text>
+              <g stroke="#C89B3C" stroke-width="1.2" opacity="0.55">
+                <line x1="86" y1="120" x2="220" y2="30"/>
+                <line x1="86" y1="120" x2="220" y2="70"/>
+                <line x1="86" y1="120" x2="220" y2="110"/>
+                <line x1="86" y1="120" x2="220" y2="150"/>
+                <line x1="86" y1="120" x2="220" y2="190"/>
+                <line x1="86" y1="120" x2="220" y2="230"/>
+              </g>
+              <g fill="#5B6472">
+                <circle cx="228" cy="30" r="9"/><circle cx="228" cy="70" r="9"/><circle cx="228" cy="110" r="9"/>
+                <circle cx="228" cy="150" r="9"/><circle cx="228" cy="190" r="9"/><circle cx="228" cy="230" r="9"/>
+              </g>
+            </svg>
+            <p style="font-size:14px; color:var(--muted); margin-top:12px;">Because a single anchor corporate can have hundreds of MSME suppliers, each buyer signed converts into a large, low-CAC batch of supplier acquisitions rather than one-off, direct-to-MSME marketing spend.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINANCIALS ============ -->
+  <section id="financials" class="dark">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Financial Plan</span>
+        <h2>The five-year case</h2>
+        <p class="lede">Planning assumptions for a pre-launch business, not historical results — to be refined against real underwriting and collection data from the first pilot cohort.</p>
+      </div>
+
+      <div class="fin-layout">
+        <div class="chart-card reveal">
+          <div class="chart-title">Revenue, ₹ crore (illustrative base case)</div>
+          <div class="bars" id="revBars">
+            <div class="bar-col" data-value="4"><span class="bar-value">₹3.5&ndash;4cr</span><div class="bar" data-status="build"></div><span class="bar-year">Year 1</span></div>
+            <div class="bar-col" data-value="14"><span class="bar-value">₹14cr</span><div class="bar" data-status="build"></div><span class="bar-year">Year 2</span></div>
+            <div class="bar-col" data-value="45"><span class="bar-value">₹45cr</span><div class="bar" data-status="breakeven"></div><span class="bar-year">Year 3</span></div>
+            <div class="bar-col" data-value="105"><span class="bar-value">₹105cr</span><div class="bar" data-status="profitable"></div><span class="bar-year">Year 4</span></div>
+            <div class="bar-col" data-value="190"><span class="bar-value">₹190cr</span><div class="bar" data-status="profitable"></div><span class="bar-year">Year 5</span></div>
+          </div>
+          <div class="chart-legend">
+            <span><i style="background:#5C6478;"></i>EBITDA negative — build phase</span>
+            <span><i style="background:var(--brass);"></i>Approaching breakeven</span>
+            <span><i style="background:var(--sage);"></i>Profitable</span>
+          </div>
+
+          <ul class="assumptions">
+            <li>Blended take rate of ~2.2&ndash;2.8% of GMV across all revenue streams</li>
+            <li>Credit losses held to 0.8&ndash;1.2% of disbursed GMV, in line with buyer-credit-backed underwriting</li>
+            <li>Anchor-led acquisition keeps supplier CAC materially below direct-to-MSME benchmarks</li>
+            <li>NBFC-ICC licence secured within the funding period; co-lending bridges the interim</li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <div class="chart-title" style="color:var(--muted-invert);">Use of funds — ₹35 crore seed round</div>
+          <ul class="use-of-funds">
+            <li><span class="lbl"><b>NBFC-ICC regulatory capital</b><span>Minimum Net Owned Fund for independent RBI licensing</span></span><span class="amt">₹10cr</span></li>
+            <li><span class="lbl"><b>Technology &amp; product build</b><span>Credit engine, API/ERP/TReDS integrations, compliance tooling</span></span><span class="amt">₹10cr</span></li>
+            <li><span class="lbl"><b>Team (18-month runway)</b><span>Founding &amp; early hires across credit, engineering, compliance, sales</span></span><span class="amt">₹8cr</span></li>
+            <li><span class="lbl"><b>Compliance, legal &amp; licensing</b><span>NBFC application, KYC/AML infrastructure, regulatory counsel</span></span><span class="amt">₹4cr</span></li>
+            <li><span class="lbl"><b>Go-to-market</b><span>Anchor-corporate sales, channel partnerships, early brand build</span></span><span class="amt">₹3cr</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEAM ============ -->
+  <section id="team">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Organization</span>
+        <h2>Built by operators, not just founders</h2>
+      </div>
+      <div class="team-grid reveal">
+        <div class="team-card">
+          <div class="avatar">SB</div>
+          <h3>Sanchita Bansal</h3>
+          <div class="role">Founder &amp; CEO</div>
+          <p class="focus">Product, licensing, and the underwriting/data moat.</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar">HA</div>
+          <h3>Harsh Agrawal</h3>
+          <div class="role">CFO</div>
+          <p class="focus">Capital structure, co-lending relationships, daily collections discipline.</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar">AN</div>
+          <h3>Ayush Negi</h3>
+          <div class="role">CMO</div>
+          <p class="focus">Anchor-corporate distribution and brand.</p>
+        </div>
+      </div>
+
+      <ul class="org-list reveal">
+        <li><b>Credit &amp; Underwriting</b><span>4 → 8 → 14 by Year 3</span></li>
+        <li><b>Engineering &amp; Product</b><span>6 → 12 → 20 by Year 3</span></li>
+        <li><b>Compliance &amp; Legal</b><span>2 → 4 → 6 by Year 3</span></li>
+        <li><b>Sales &amp; Partnerships</b><span>2 → 6 → 12 by Year 3</span></li>
+        <li><b>Customer Success</b><span>1 → 4 → 9 by Year 3</span></li>
+        <li><b>Finance &amp; Ops</b><span>1 → 3 → 6 by Year 3</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ RISKS ============ -->
+  <section class="tight" style="background:var(--card);">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Risks &amp; Mitigants</span>
+        <h2>What could go wrong — and the plan for it</h2>
+      </div>
+      <div class="reveal" id="accordion">
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false">
+            <span><span class="risk-name">Regulatory</span><span class="risk-desc">RBI digital-lending or NBFC rules tighten or change during build-out</span></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="accordion-panel"><div class="accordion-body"><span class="tag">Mitigant</span><p>Compliance built into the product from day one; legal counsel embedded, not outsourced; co-lending partner provides a licensed bridge.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false">
+            <span><span class="risk-name">Credit / concentration</span><span class="risk-desc">A large anchor buyer defaults or delays, cascading through many suppliers at once</span></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="accordion-panel"><div class="accordion-body"><span class="tag">Mitigant</span><p>Diversification across anchor buyers and sectors; buyer-credit-based underwriting rather than single-name concentration limits.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false">
+            <span><span class="risk-name">Liquidity</span><span class="risk-desc">Co-lending bank lines tighten or are slow to renew, constraining disbursement capacity</span></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="accordion-panel"><div class="accordion-body"><span class="tag">Mitigant</span><p>Multiple co-lending relationships rather than a single funder; NBFC's own balance sheet as a first-loss buffer.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false">
+            <span><span class="risk-name">Competitive</span><span class="risk-desc">A large horizontal player enters aggressively</span></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="accordion-panel"><div class="accordion-body"><span class="tag">Mitigant</span><p>Distribution depth in TReDS/ERP/CA-firm channels a horizontal player doesn't specialise in; underwriting data compounds with scale.</p></div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-trigger" aria-expanded="false">
+            <span><span class="risk-name">Execution</span><span class="risk-desc">NBFC-ICC licence approval is delayed beyond the planned window</span></span>
+            <span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="accordion-panel"><div class="accordion-body"><span class="tag">Mitigant</span><p>Co-lending partnership with an existing licensed NBFC allows operations to begin before independent licensing completes.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VISION / ROADMAP ============ -->
+  <section id="vision">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" style="color:var(--muted)">Vision &amp; Roadmap</span>
+        <h2>Beyond same-day settlement</h2>
+      </div>
+
+      <div class="mission-grid reveal">
+        <div class="mv-card">
+          <span class="eyebrow">Mission</span>
+          <p>"To simplify and secure B2B commerce by providing scalable, transparent, and compliant payment infrastructure that saves businesses time and reduces financial risk."</p>
+        </div>
+        <div class="mv-card">
+          <span class="eyebrow">Vision</span>
+          <p>"To become the most trusted digital payment backbone for businesses worldwide, enabling every company — from startups to enterprises — to transact with speed, security and confidence."</p>
+        </div>
+      </div>
+
+      <div class="roadmap reveal">
+        <div class="rm-item">
+          <span class="num">HORIZON 1 · YEAR 1&ndash;3</span>
+          <h4>India MSME beachhead</h4>
+          <p>NBFC-ICC licence secured; same-day settlement and embedded working capital across 4&ndash;5 industrial clusters.</p>
+        </div>
+        <div class="rm-item">
+          <span class="num">HORIZON 2 · YEAR 3&ndash;4</span>
+          <h4>Cross-border capability</h4>
+          <p>Multi-currency and cross-border rails, for MSME exporters and import-heavy buyers.</p>
+        </div>
+        <div class="rm-item">
+          <span class="num">HORIZON 3 · YEAR 4+</span>
+          <h4>Full payments backbone</h4>
+          <p>AP/AR automation and treasury tools, built on the same settlement rails.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="dark">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The Ask</span>
+        <h2>Raising a ₹35 crore seed round</h2>
+        <p class="lede">To secure the NBFC-ICC licence, build the credit and settlement engine, and acquire the first anchor-corporate and MSME-supplier network.</p>
+      </div>
+
+      <div class="contact-layout reveal">
+        <div>
+          <div class="ask-box">
+            <span class="eyebrow" style="color:var(--muted-invert);">Seed round</span>
+            <div class="amount">₹35cr <span style="font-size:16px; color:var(--muted-invert); font-weight:400;">(~US$4.2M)</span></div>
+            <p>Pre-launch stage — NBFC-ICC licence application in progress, alongside a pilot cohort of anchor corporates.</p>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input type="text" id="cf-name" name="name" placeholder="Your full name" required>
+            </div>
+            <div class="field">
+              <label for="cf-org">Organisation</label>
+              <input type="text" id="cf-org" name="org" placeholder="Company or fund">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input type="email" id="cf-email" name="email" placeholder="you@company.com" required>
+            </div>
+            <div class="field">
+              <label for="cf-interest">I'm reaching out as a...</label>
+              <select id="cf-interest" name="interest">
+                <option>Prospective investor</option>
+                <option>Anchor corporate partner</option>
+                <option>MSME supplier</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" placeholder="Tell us a bit about what you're looking for..."></textarea>
+          </div>
+          <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Send via email</button>
+            <span class="form-status" id="formStatus"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="brand" style="color:#fff;">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 2L28 6.5V15C28 22.5 22.7 27.8 16 30C9.3 27.8 4 22.5 4 15V6.5L16 2Z" stroke="#C89B3C" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11 16L14.5 19.5L21.5 12" stroke="#C89B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-word">Aegis<b>Pay</b></span>
+        </a>
+        <p>Same-day settlement and embedded working capital for B2B trade.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h5>Company</h5>
+          <a href="#problem">Problem</a>
+          <a href="#product">Product</a>
+          <a href="#team">Team</a>
+          <a href="#vision">Vision</a>
+        </div>
+        <div class="footer-col">
+          <h5>Investors</h5>
+          <a href="#model">Business model</a>
+          <a href="#financials">Financials</a>
+          <a href="#moat">Competitive moat</a>
+          <a href="#contact">The ask</a>
+        </div>
+        <div class="footer-col">
+          <h5>Sector</h5>
+          <a href="#" onclick="return false;">B2B Fintech</a>
+          <a href="#" onclick="return false;">Trade Finance</a>
+          <a href="#" onclick="return false;">Payments Infrastructure</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span id="year"></span>
+      <span class="confidential">Contains forward-looking projections prepared for prospective investors and partners. Not for public distribution.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Mobile nav ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var primaryNav = document.getElementById('primaryNav');
+  navToggle.addEventListener('click', function(){
+    var open = primaryNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-nav]').forEach(function(a){
+    a.addEventListener('click', function(){ primaryNav.classList.remove('open'); navToggle.setAttribute('aria-expanded','false'); });
+  });
+
+  /* ---------- Scrollspy ---------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  function onScroll(){
+    var pos = window.scrollY + 120;
+    var current = null;
+    sections.forEach(function(sec){ if (sec && sec.offsetTop <= pos) current = sec; });
+    navLinks.forEach(function(a){
+      a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  /* ---------- Reveal on scroll ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in-view'); io.unobserve(e.target); }
+      });
+    }, { threshold:0.12 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+
+  /* ---------- Hero settlement strip animation ---------- */
+  function playStrip(){
+    document.getElementById('stripOld').classList.add('animate');
+    document.getElementById('stripNew').classList.add('animate');
+    document.getElementById('stripSeal').classList.add('animate');
+  }
+  if (reduceMotion) { playStrip(); } else { setTimeout(playStrip, 250); }
+
+  /* ---------- Counters ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  function animateCounter(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (reduceMotion){ el.textContent = target + suffix; return; }
+    var start = 0, duration = 1200, startTime = null;
+    function step(ts){
+      if (!startTime) startTime = ts;
+      var progress = Math.min((ts - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = (start + (target - start) * eased);
+      el.textContent = (Number.isInteger(target) ? Math.round(value) : value.toFixed(2)) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window){
+    var cIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ animateCounter(e.target); cIo.unobserve(e.target); } });
+    }, { threshold:0.5 });
+    counters.forEach(function(c){ cIo.observe(c); });
+  } else {
+    counters.forEach(animateCounter);
+  }
+
+  /* ---------- Tabs ---------- */
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn ? 'true':'false'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-panel') === tab); });
+    });
+  });
+
+  /* ---------- Accordion ---------- */
+  document.querySelectorAll('.accordion-trigger').forEach(function(trigger){
+    trigger.addEventListener('click', function(){
+      var item = trigger.closest('.accordion-item');
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.accordion-item').forEach(function(i){ i.classList.remove('open'); i.querySelector('.accordion-trigger').setAttribute('aria-expanded','false'); });
+      if (!wasOpen){ item.classList.add('open'); trigger.setAttribute('aria-expanded','true'); }
+    });
+  });
+
+  /* ---------- Funnel bars ---------- */
+  var funnelBars = document.querySelectorAll('.funnel-bar');
+  if ('IntersectionObserver' in window){
+    var fIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          e.target.style.width = e.target.getAttribute('data-width');
+          fIo.unobserve(e.target);
+        }
+      });
+    }, { threshold:0.4 });
+    funnelBars.forEach(function(b){ fIo.observe(b); });
+  }
+
+  /* ---------- Revenue bar chart ---------- */
+  var barCols = document.querySelectorAll('#revBars .bar-col');
+  var maxVal = Math.max.apply(null, Array.prototype.map.call(barCols, function(c){ return parseFloat(c.getAttribute('data-value')); }));
+  if ('IntersectionObserver' in window){
+    var bIo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          var col = e.target;
+          var val = parseFloat(col.getAttribute('data-value'));
+          var pct = Math.max(6, (val / maxVal) * 100);
+          col.querySelector('.bar').style.height = pct + '%';
+          col.classList.add('in-view');
+          bIo.unobserve(col);
+        }
+      });
+    }, { threshold:0.3 });
+    barCols.forEach(function(c){ bIo.observe(c); });
+  } else {
+    barCols.forEach(function(col){
+      var val = parseFloat(col.getAttribute('data-value'));
+      col.querySelector('.bar').style.height = Math.max(6, (val/maxVal)*100) + '%';
+      col.classList.add('in-view');
+    });
+  }
+
+  /* ---------- Contact form -> mailto ---------- */
+  var form = document.getElementById('contactForm');
+  var status = document.getElementById('formStatus');
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var name = document.getElementById('cf-name').value.trim();
+    var org = document.getElementById('cf-org').value.trim();
+    var email = document.getElementById('cf-email').value.trim();
+    var interest = document.getElementById('cf-interest').value;
+    var message = document.getElementById('cf-message').value.trim();
+    if (!name || !email){ status.textContent = 'Please add your name and email.'; return; }
+    var subject = 'AegisPay — ' + interest + ' — ' + name;
+    var body = 'Name: ' + name + '\nOrganisation: ' + org + '\nEmail: ' + email + '\nReaching out as: ' + interest + '\n\n' + message;
+    var mailto = 'mailto:founders@aegispay.example?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    window.location.href = mailto;
+    status.textContent = 'Opening your email client…';
+  });
+
+  /* ---------- Footer year ---------- */
+  document.getElementById('year').textContent = '© ' + new Date().getFullYear() + ' AegisPay. Doc no. FF/2026/0001.';
+})();
+</script>
+</body>
+</html>
